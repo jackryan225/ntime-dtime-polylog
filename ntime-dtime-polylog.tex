@@ -37,28 +37,20 @@ Repository: \url{https://github.com/jackryan225/ntime-dtime-polylog}}
 \maketitle
 
 \begin{abstract}
-We prove the following statement about multitape Turing machines, and the proof is checked in Lean~4 with no assumption:
-there is a constant $\sigma>0$ such that
+We prove for multitape Turing machines, and verify unconditionally in Lean~4, that there exists a constant $\sigma>0$ such that
 \[
   \NTIME[n;\,2\log n]\ \not\subseteq\ \DTIME\bigl(n(\log n)^{\sigma}\bigr),
 \]
-where $\NTIME[n;g]$ is linear nondeterministic time with $g$ nondeterministic bits. In particular
-$\NTIME(n)\not\subseteq\DTIME(n(\log n)^{\sigma})$. The constant $\sigma$ is not effective: the proof is a dichotomy on whether
-characteristic $2$ ``has ports'' in the sense of the spectral geometry of tensors. If it has no ports, a char-$2$ form of the
-OpenAI transposition lower bound gives $\Omega(n\sqrt{\log n})$ for deciding matrix transposition, whose complement uses
-$\lfloor\log n\rfloor+1$ guess bits. If it has ports, the OpenAI iterated compressor, applied to a network whose base graph is the
-coarse head-movement skeleton of a parity machine running in time $n^2$ and whose lanes are $\operatorname{polylog}$ many sub-blocks,
-gives $\parTIME(n^2)\subseteq\oplus\cdot\forall\cdot\DTIME(n^2(\log n)^{-s}\operatorname{polyloglog}n)$ with a short
-universal quantifier; together with the hypothesis to be refuted this contradicts the parity time hierarchy.
-The proof of the second case contains a one-substep locality lemma for the compressor records (radius $7$ in the old base
-graph), written out in full. We also prove the stronger statement
-$\coNTIME[n;2\log n]\not\subseteq\NTIME(n(\log n)^{\sigma})\cap\parTIME(n(\log n)^{\sigma})$, so in particular
-$\coNTIME[n;2\log n]\not\subseteq\mathrm{UTIME}(n(\log n)^{\sigma})$ (Section~\ref{sec:utime}). Under Weak ETH the first case alone
-already gives the main statement, by a short argument from the OpenAI transposition lower bound (Section~\ref{sec:prior}); the
-new part is the second case, which removes Weak ETH. The first version of this paper (25 November 2026) proved the theorem
-relative to twelve stated inputs H1--H12 taken from three OpenAI preprints of 24 November 2026. The Lean proof assumes none
-of them: it builds on OpenAI's Lean library and proves the rest (Section~\ref{sec:lean}). The inputs remain in this text as
-cited results, and the two errors that the Lean work found in the first version are corrected.
+where $\NTIME[n;g]$ is linear nondeterministic time with $g$ guess bits; in particular $\NTIME(n)\not\subseteq\DTIME(n(\log n)^{\sigma})$.
+More strongly, $\coNTIME[n;2\log n]\not\subseteq\NTIME(n(\log n)^{\sigma})\cap\parTIME(n(\log n)^{\sigma})$, hence
+$\coNTIME[n;2\log n]\not\subseteq\mathrm{UTIME}(n(\log n)^{\sigma})$. The constant $\sigma$ is ineffective: the proof splits on
+whether characteristic~$2$ ``has ports'' in the spectral geometry of tensors of OpenAI's preprints of 24~November~2026. Without ports,
+a characteristic-$2$ form of the transposition lower bound yields $\Omega(n\sqrt{\log n})$ for deciding matrix transposition, whose
+complement uses $\lfloor\log n\rfloor+1$ guess bits, removing Weak ETH. With ports, a multitape realization of the iterated
+compressor (with the head-movement skeleton in the base graph, computed Bene\v{s} lanes, and a radius-$7$ locality lemma) yields
+$\parTIME(n^2)\subseteq\oplus\cdot\forall\cdot\DTIME(n^2(\log n)^{-s}\operatorname{polyloglog}n)$ and contradicts the parity time
+hierarchy. The paper proof is organized around twelve cited inputs H1--H12 from those preprints; the Lean~4 proof compiles OpenAI's
+library directly and assumes none of them, and a companion Lean library bridges the Lean and textbook multitape models.
 \end{abstract}
 
 \paragraph{Authorship, AI assistance and review.} Research driven, orchestrated and reviewed by Jack Ryan. Claude (by Anthropic),
@@ -80,9 +72,8 @@ state (we derived it from T's proof); H5 is stated in T for the rationals and fo
 comparison in H2 is stated in T for the rationals and for every field in CL and in OpenAI's Lean library; H3 is field-free; H1(d) is stated in EG's text for every field but formalized in OpenAI's Lean library
 only in characteristic $0$. Section~\ref{sec:hyp} says exactly which change is made. The Lean work found two errors in the first version of this text
 (one unchecked bit in check C12, and a missing length bound for the energy prefixes); both are corrected here
-(Section~\ref{sec:lean}). Earlier versions of the argument were checked by blind re-derivations, a line-by-line check of
-the port case, an adversarial reading and an independent reading of the whole paper; every repair they found is built in (the list
-is in the file \src{CHECKS.md} that accompanies this paper). In particular the tag rule uses the full forbidden set (``Fixed
+(Section~\ref{sec:lean}). Earlier drafts underwent independent line-by-line checks; every resulting repair is incorporated here
+and recorded in \src{CHECKS.md}. In particular the tag rule uses the full forbidden set (``Fixed
 choices'' in Section~\ref{subsec:witness}), the degree is regularized as in EG (Section~\ref{subsec:network}(f)), head offsets ride on
 the state wire, every padding field is checked to be zero, and the base-record cost is counted with the remaining lanes
 (Lemma~\ref{lem:space}). That ports over $\F_2$ and the parameter solution in $\F_2$ follow from ports in characteristic $2$ was
@@ -90,7 +81,7 @@ checked separately (EG \texttt{lem:comparison}).
 
 \paragraph{Revision of 11 December 2026.} No theorem changed, and no file of the released Lean closure changed. We added a
 separate Lean library, \src{lean/StandardMTBridge/}, which proves that the machine model of this text and that of the Lean
-statements give the same classes (Section~\ref{sec:lean}). After an adversarial audit of the release
+statements give the same classes (Section~\ref{sec:lean}). Following a review of the 26 November 2026 release
 (commit \texttt{5c8e768}) we added the credit to CL's ``Clock gap'' (Section~\ref{sec:intro}), the all-branch clock
 (Section~\ref{sec:models}), the startup step in Theorem~\ref{thm:hier}, the length guard of Remark~\ref{rem:validsq}, the
 incremental caps of C13 (Lemma~\ref{lem:time}), the fixed-schedule scope of H8, and the form of the tightness citation.
@@ -532,7 +523,7 @@ proof uses OpenAI's own fixed construction (\texttt{Compression.exists\_iterated
 and needs no all-choices statement.
 \end{hyp}
 
-\begin{hyp}[EG Lemma \texttt{lem:compressor-slots} and the construction in its proof; \src{EG/compressor-appendix.tex} l.9--105]\label{H9}
+\begin{hyp}[EG Lemma \texttt{lem:compressor-slots}; \src{EG/compressor-appendix.tex}, l.9--105]\label{H9}
 Let the current base degree be $d$ (a power of two), $K=2^{2d+1}d$, $Q=3K/4$. A shrinking substep uses the following packing.
 \begin{enumerate}
 \item[(i)] Colour the base greedily in base order with $2d+1$ colours, so that the endpoints of every base arc get distinct

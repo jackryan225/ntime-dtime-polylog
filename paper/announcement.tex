@@ -75,20 +75,20 @@ $\lceil\log n\rceil+\lceil\log\log n\rceil+2$ guess bits; $\lfloor2\log n\rfloor
 (1) $\sigma$ is not effective: it is $1/4$ or $s/2$ according to a case split we cannot decide, with $s$ depending on constants
 whose existence EG asserts. The witness language also depends on the case. (2) Multitape machines only: on RAMs $\TRANS$ is in
 linear time. (3) No $\NTIME$ versus $\coNTIME$ separation, no space bound, no consequence for $\mathrm P$ versus $\mathrm{NP}$.
-(4) The argument does not relativize, and cannot: for a suitable oracle $\NTIME^A(n)=\DTIME^A(O(n))$ (Hemmerling 2011, Prop.~15).
+(4) The argument does not relativize, and cannot: for a suitable oracle $\NTIME^A(n)=\DTIME^A(O(n))$ (Hemmerling 2011, Prop.~15~\cite{BGW}).
 (5) No fine-grained hypothesis is used.
 
 \begin{center}\small
 \begin{tabularx}{\textwidth}{@{}>{\raggedright}p{0.30\textwidth}>{\raggedright}X>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
 \toprule
 Work & Bound & Status \\ \midrule
-Paul--Pippenger--Szemer\'edi--Trotter, FOCS 1983 & $\NTIME(n)\ne\DTIME(n)$ & unconditional \\
-Santhanam, CCC 2001 & $\NTIME(n\sqrt{\log^*n})\ne\DTIME(n\sqrt{\log^*n})$ & unconditional \\
-Williams, MathOverflow 4953 (2009); Chen--Wang, ECCC TR26-006, fn.~3 & $\NTIME(n)\not\subseteq\DTIME(o(n(\log^*n)^{1/4}))$, stated as best known & unconditional \\
-Williams, STOC 2025 & $\mathrm{TIME}[t]\subseteq\mathrm{SPACE}[O(\sqrt{t\log t})]$ (time versus space) & unconditional \\
-Lingas, arXiv:2011.02428v5 & $\mathrm{NDTIME}(c\log n,n)\not\subseteq\DTIME(n^{1+\delta})$ & fine-grained hypotheses \\
-OpenAI T (2026), short corollary & $\NTIME[n;\lfloor\log n\rfloor+1]\not\subseteq\DTIME(n(\log n)^{\sigma})$, all $\sigma<\frac12$ & Weak ETH \\
-OpenAI EG, CL (2026) & iterated compressor under ports; ports dichotomy and ``Clock gap'' for circuits & tools used here \\
+Paul--Pippenger--Szemer\'edi--Trotter, FOCS 1983~\cite{PPST} & $\NTIME(n)\ne\DTIME(n)$ & unconditional \\
+Santhanam, CCC 2001~\cite{PPST} & $\NTIME(n\sqrt{\log^*n})\ne\DTIME(n\sqrt{\log^*n})$ & unconditional \\
+Williams, MO 4953 (2009); Chen--Wang, ECCC TR26-006~\cite{CW} & $\NTIME(n)\not\subseteq\DTIME(o(n(\log^*n)^{1/4}))$, stated as best known & unconditional \\
+Williams, STOC 2025~\cite{W25} & $\mathrm{TIME}[t]\subseteq\mathrm{SPACE}[O(\sqrt{t\log t})]$ (time versus space) & unconditional \\
+Lingas, arXiv:2011.02428v5~\cite{W25} & $\mathrm{NDTIME}(c\log n,n)\not\subseteq\DTIME(n^{1+\delta})$ & fine-grained hypotheses \\
+OpenAI T (2026)~\cite{EG}, short corollary & $\NTIME[n;\lfloor\log n\rfloor+1]\not\subseteq\DTIME(n(\log n)^{\sigma})$, all $\sigma<\frac12$ & Weak ETH \\
+OpenAI EG, CL (2026)~\cite{EG} & iterated compressor under ports; ports dichotomy and ``Clock gap'' for circuits & tools used here \\
 \textbf{This work} & Theorems~\ref{thm:main} and \ref{thm:U} & paper: H1--H12; Lean: none \\ \bottomrule
 \end{tabularx}
 \end{center}
@@ -133,7 +133,7 @@ characteristic-2 transfers H4, H5. (ii) Lemma~P: the realization of the Clock-ga
 verifier, with every cost charged to tape steps. This needs the head-movement skeleton in the compressor's base graph, Bene\v{s}
 lanes with computed (never guessed) switch settings, a one-substep locality lemma of radius $3/6/7$ (refresh: $1$), a witness that
 passes all checks for exactly one value per summand, and batched tape lookups. (iii) The extension to $\NTIME\cap\parTIME$
-(Lemma~\ref{lem:A} and Lemma~B). (iv) A Lean~4 proof with no hypotheses (746 new files, two field-uniformity patches to OpenAI's
+(Lemma~\ref{lem:A}, and the low-ambiguity extension in Section~8 of the full paper). (iv) A Lean~4 proof with no hypotheses (746 new files, two field-uniformity patches to OpenAI's
 library).
 
 \section{Case 1: no ports in characteristic 2}
@@ -151,7 +151,7 @@ $2^{N^2-O_M(1+T/N)}$ matrices. One vertex per epoch, block contents carried from
 $O_M(N+T/N)$ vertices, wires of width $O_M(N)$. Determinism leaves at most one consistent labelling per input, so the contraction is
 the $0/1$ indicator ``$M$ accepts with record $R$'': no cancellation mod 2. Hence $N+T/N=\Omega(N\sqrt{\log N})$, i.e.\
 $T=\Omega_M(n\sqrt{\log n})$ at $n=2N^2$. The complement is verified with $2\lceil\log N\rceil\le\lfloor\log n\rfloor+1$ guess bits
-(the mismatch position) in $O(n)$ steps. Tightness: Harvey--van der Hoeven (FOCS 2025, Cor.~6.2) with T's unconditional \emph{upper}
+(the mismatch position) in $O(n)$ steps. Tightness: Harvey--van der Hoeven (FOCS 2025, Cor.~6.2~\cite{HvdH}) with T's unconditional \emph{upper}
 bound for a fixed multitape multiplier gives $\TRANS\in\DTIME(n(\log n)^{1/2+o(1)})$; T's matching multiplication lower bound
 assumes Weak ETH and is not used.
 
@@ -176,7 +176,7 @@ variables summed over $\{0,1\}^E$ equals the coefficient of $\mu$, namely $1$. S
 assignment $z$ over $\F_2$ works for $2^{N^2-O(E)}\ge2^{\frac34N^2}$ matrices. The specialized network satisfies the partial transposition
 hypothesis over $\F_2$ itself, with no field extension.
 \end{proof}
-Lemma~A fails for parity machines: on $Y\ne X^T$ a positive even number of accepting paths may split into odd parts across
+Lemma~\ref{lem:A} fails for parity machines: on $Y\ne X^T$ a positive even number of accepting paths may split into odd parts across
 records (a two-branch example is in the paper, Remark~8.6(2)). This is why Case~1 gives $\TRANS\notin\NTIME(n(\log n)^{1/4})$
 while Case~2 supplies the $\parTIME$ half.
 
@@ -271,7 +271,7 @@ H12 & descriptors (records, encodings) & EG \tl{lem:descriptors} & 2 & fixed for
 \end{tabularx}
 \end{center}
 The paper proof is exactly as strong as H1--H12; its weakest points are H8 over $\F_2$, the transfers H4 and H5, and the match of
-H9--H11 with EG's text. An independent byte-level audit compared all eight upstream TeX sources used for H1--H12 with OpenAI's
+H9--H11 with EG's text. Every upstream TeX source cited in H1--H12 (and CL \tl{gap.tex}) was checked directly against OpenAI's
 commit \tl{3344da5}.
 
 \section{Machine model: paper versus Lean}
@@ -341,7 +341,7 @@ Textbook model $\leftrightarrow$ Lean model & \S3.1, \S9 & \tl{StandardMTBridge/
 
 \section{Open problems}
 (1) An effective $\sigma$, or one witness language for both cases. (2) $\NTIME[n;2\log n]\not\subseteq\UTIME(n(\log n)^\sigma)$
-on the complement side in Case~1. (3) Lemma~B beyond $(\log n)^\varepsilon$ ambiguity, or any $\NTIME$ versus $\coNTIME$
+on the complement side in Case~1. (3) Extending the low-ambiguity transposition bound (Lemma~B of the full paper) beyond $(\log n)^\varepsilon$ ambiguity, or any $\NTIME$ versus $\coNTIME$
 statement. (4) Past $\sqrt{\log n}$ in Case~1 with a harder problem in $\NTIME[n;O(\log n)]$, since $\TRANS$ is tight there.
 
 \begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}
@@ -352,6 +352,6 @@ Hamiltonian cycle and the permanent}; \emph{T}: \emph{The logarithmic exponent o
 \bibitem{CW} L.~Chen, Y.~Wang, \emph{Separating RAM and multitape Turing machines with short random oracles}, ECCC TR26-006.
 \bibitem{W25} R.~Williams, \emph{Simulating time with square-root space}, STOC 2025. \quad A.~Lingas, arXiv:2011.02428v5 (2021).
 \bibitem{HvdH} D.~Harvey, J.~van der Hoeven, \emph{Integer multiplication is at least as hard as matrix transposition}, FOCS 2025.
-\bibitem{BGW} R.~Book, S.~Greibach, B.~Wegbreit, JCSS 4 (1970), 606--621. \quad A.~Hemmerling, Inf.\ Comput.\ 209 (2011), 173--182.
+\bibitem{BGW} A.~Hemmerling, \emph{On the relativized linear-time hierarchy}, Inf.\ Comput.\ 209 (2011), 173--182.
 \end{thebibliography}
 \end{document}

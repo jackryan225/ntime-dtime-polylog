@@ -149,9 +149,12 @@ derived by us from T's proofs are H4 and H5.
   whose lanes are sub-blocks, compresses parity time n^2 by a factor (log n)^s with a short universal quantifier; with the parity time
   hierarchy this refutes the inclusion.
 - **Under Weak ETH, the statement already follows in a few lines from OpenAI's transposition lower bound**, whose proof runs over the
-  rationals (Weak ETH gives "no ports" in characteristic 0). The new content is the second case (the skeleton in the base graph,
-  Benes-routed lanes, locally checkable compressor records with an explicit locality lemma), which removes Weak ETH, and the stronger
-  form for nondeterministic, parity and unambiguous machines.
+  rationals (Weak ETH gives "no ports" in characteristic 0). In the ports case, the high-level template (compressing a clocked counting
+  computation, guessing the compressed record, checking it by local jobs, and routing trace rows as lanes on a butterfly) is OpenAI CL's
+  "Clock gap" theorem (`CL/gap.tex` l.48-75, proof l.184-319), which CL uses for RAMs against arithmetic circuits. The new content here
+  is the multitape Turing machine realization removing Weak ETH (the head-movement skeleton in the base graph, deterministic Benes-routed
+  lanes, locally checkable compressor records with an explicit radius-7 locality lemma, witness uniqueness, and batched tape lookups),
+  together with the stronger separation for nondeterministic, parity, and unambiguous machines.
 - The best unconditional separations of linear nondeterministic from deterministic time known to us have factors of
   iterated-logarithm type (Paul-Pippenger-Szemeredi-Trotter 1983; Santhanam 2001; NTIME(n) not in DTIME(o(n (log* n)^{1/4})) as
   stated by Chen and Wang). Conditional separations of the same classes from fine-grained hypotheses are due to Lingas
