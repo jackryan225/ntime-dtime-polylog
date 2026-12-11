@@ -83,7 +83,10 @@ theorem c1u_utime : ∃ σ : ℝ, 0 < σ ∧ ∃ L : List Bool → Bool, coNTIME
 
 The paper's machines have one-way tapes with an end marker and the guess on a second tape; the Lean machines have two-way tapes
 and take the guess as a prefix of the input. The two models give the same classes, since each simulates the other in O(n + g)
-extra steps (g = guess length). **This equivalence is argued in words, not in Lean.**
+extra steps (g = guess length). **This equivalence was argued in words, not in Lean, until 11 December 2026.** It is now
+proved in the separate library `lean/StandardMTBridge/` (`dtime_iff`, `ntime_iff`, `parity_iff`, `utime_iff`, `limited_iff`,
+`coLimited_iff`, and the transfers `paper_*_of_lean` of the four closed targets; `lake build StandardMTBridge`). That library
+is not part of the closure replayed by `leanchecker` and `lean4lean`.
 
 Blind reads. Each statement file was given, with the relevant definitions and theorem of the paper copied verbatim and nothing
 else, to models of two other families in one call each. They did not see our proof.

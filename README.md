@@ -31,8 +31,13 @@ target in the Mathlib-only statement files `lean/C1Challenge/` (checked as Lean 
   gives its own sigma and its own language L. The theorem is not effective, and L is built inside the proof.
 - Multitape Turing machines only. Nothing about random-access machines, circuits, polynomial time, or P versus NP.
 - "Not in DTIME" means: every deterministic machine for L exceeds the bound on some input. It is not "almost everywhere".
-- The Lean machines have two-way tapes and take the guess as a prefix of the input; that they give the paper's classes is
-  argued in words, not in Lean (`LEAN-STATEMENT.md`, section 4).
+- The Lean machines have two-way tapes and take the guess as a prefix of the input. That they give the same classes as the
+  paper's textbook machines (one-way tapes, left endmarker, guess on a second tape) is proved in Lean since 11 December 2026 by
+  the separate library `lean/StandardMTBridge/` (14 modules, 3,759 lines, Mathlib and `C1Challenge` only, no `sorry`, no axiom
+  of its own): `dtime_iff`, `ntime_iff`, `parity_iff`, `utime_iff`, `limited_iff`, `coLimited_iff`, with explicit simulation
+  constants and bijections of accepting computations, and `paper_c1_of_lean`, `paper_c1_ntime_of_lean`, `paper_c1u_of_lean`,
+  `paper_utime_of_lean`, whose hypotheses are checked (`run_meta`) to be, as terms, the types of the four closed targets. Check
+  it with `lake build StandardMTBridge`. It is not part of the 3,067-file closure replayed by `leanchecker` and `lean4lean`.
 
 ## How to check it
 
@@ -78,11 +83,14 @@ justify the length bound for the energy prefixes; one sentence repairs it.
 - `lean/`: the Lake project (Lean 4.34.1, Mathlib `d13f23b`): our 746 Lean files, the statement files `lean/C1Challenge/`,
   `lean/Release.lean`, `lean/scripts/get-upstream.sh`, our two patches to OpenAI's library (`lean/patches/`), the lists of the
   fetched files (`lean/upstream/`), `lean/CLOSURE-SHA256SUMS`, and the licenses and notices (`lean/LICENSE`, `lean/NOTICE`).
+  `lean/StandardMTBridge.lean` and `lean/StandardMTBridge/`: the standard-model bridge (11 December 2026).
 - `LEAN-STATEMENT.md`: the Lean statements, the definitions in words, and the blind fidelity reads.
 - `LEAN-AUDIT.md`: kernels, clean rebuilds, source scan, checksums. `logs/`: the build and audit logs.
 - `ERRATA.md`: the two errata to the first version of the paper (corrected in the paper of 26 November).
-- `ntime-dtime-polylog.tex`, `ntime-dtime-polylog.pdf`: the paper (revised 26 November 2026, 36 pages: the theorem without
-  assumptions, what is ours and what is OpenAI's, the Lean proof and where each part is formalized, the two errata corrected).
+- `ntime-dtime-polylog.tex`, `ntime-dtime-polylog.pdf`: the paper (revised 26 November 2026, clarified 11 December 2026, 38
+  pages: the theorem without assumptions, what is ours and what is OpenAI's, the Lean proof and where each part is formalized,
+  the standard-model bridge, the two errata corrected).
+- `paper/announcement.tex`, `paper/announcement.pdf`: a 6-page research announcement and verification guide (11 December 2026).
 - `STATEMENT.md`, `HYPOTHESES.md`, `CHECKS.md`, `NOVELTY.md`: as of 25 November 2026, each with a dated addendum at the end.
 - `SHA256SUMS`: sha256 of every file.
 

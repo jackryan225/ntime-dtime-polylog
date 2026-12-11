@@ -29,12 +29,8 @@
 \newcommand{\src}[1]{\url{#1}}
 \title{Linear time with logarithmically many guesses is not in\\ deterministic time $n(\log n)^{\sigma}$\\[4pt]
 \large (machine-checked in Lean 4, with no assumption)}
-\author{Research driven, orchestrated and reviewed by Jack Ryan.\\
-Claude (by Anthropic), GPT-6.2 Astra (by OpenAI) and Gemini 4 Neon (by Google)\\
-collaborated in finding and writing the proofs.\\
-Both theorems are machine-checked in Lean 4.\\
-No professional mathematician has refereed the paper or the Lean proof.}
-\date{25 November 2026; revised 26 November 2026\\
+\author{Jack Ryan}
+\date{25 November 2026; revised 26 November 2026; clarifications, attribution and standard-model bridge 11 December 2026\\
 DOI: 10.5281/zenodo.24527297\\
 Repository: \url{https://github.com/jackryan225/ntime-dtime-polylog}}
 \begin{document}
@@ -65,6 +61,11 @@ of them: it builds on OpenAI's Lean library and proves the rest (Section~\ref{se
 cited results, and the two errors that the Lean work found in the first version are corrected.
 \end{abstract}
 
+\paragraph{Authorship, AI assistance and review.} Research driven, orchestrated and reviewed by Jack Ryan. Claude (by Anthropic),
+GPT-6.2 Astra (by OpenAI) and Gemini 4 Neon (by Google) collaborated in finding and writing the proofs and the Lean code; the
+versions of 25 and 26 November 2026 stated this in their author field. Both theorems are
+machine-checked in Lean~4. No professional mathematician has refereed the paper or the Lean proof.
+
 \paragraph{Status.}
 Theorem~\ref{thm:main} and Theorem~\ref{thm:Uplus} are proved in Lean~4 with no hypothesis. The Lean proofs depend only on the
 three standard axioms of Lean and were checked by three kernels (Section~\ref{sec:lean}). This paper is the proof in words. It is
@@ -86,6 +87,13 @@ choices'' in Section~\ref{subsec:witness}), the degree is regularized as in EG (
 the state wire, every padding field is checked to be zero, and the base-record cost is counted with the remaining lanes
 (Lemma~\ref{lem:space}). That ports over $\F_2$ and the parameter solution in $\F_2$ follow from ports in characteristic $2$ was
 checked separately (EG \texttt{lem:comparison}).
+
+\paragraph{Revision of 11 December 2026.} No theorem changed, and no file of the released Lean closure changed. We added a
+separate Lean library, \src{lean/StandardMTBridge/}, which proves that the machine model of this text and that of the Lean
+statements give the same classes (Section~\ref{sec:lean}). After an adversarial audit of the release
+(commit \texttt{5c8e768}) we added the credit to CL's ``Clock gap'' (Section~\ref{sec:intro}), the all-branch clock
+(Section~\ref{sec:models}), the startup step in Theorem~\ref{thm:hier}, the length guard of Remark~\ref{rem:validsq}, the
+incremental caps of C13 (Lemma~\ref{lem:time}), the fixed-schedule scope of H8, and the form of the tightness citation.
 
 \tableofcontents
 
@@ -115,9 +123,15 @@ contribution is the following.
 \begin{enumerate}
 \item[(i)] The dichotomy on ports in characteristic~$2$, which removes Weak ETH. Case~1 is OpenAI's transposition argument with
 Weak ETH replaced by ``characteristic $2$ has no ports''; it needs characteristic-$2$ forms of two steps of that argument (H4, H5).
-\item[(ii)] The ports case (Case~2, Section~\ref{sec:case2}): the network whose base graph is the head-movement skeleton of a
-parity machine, the Bene\v{s}-routed lanes, the locally checkable compressor records with the locality lemma
-(Lemma~\ref{lem:locality}), the witness and its checks, and the wrapper with the parity time hierarchy (Section~\ref{sec:wrapper}).
+\item[(ii)] The ports case (Case~2, Section~\ref{sec:case2}). Its template is OpenAI's: CL's theorem ``Clock gap''
+(\src{CL/gap.tex} l.48--75, proof l.184--319) compresses the count of a bounded counting computation, guesses the short
+compressed record, checks it by small local jobs, and routes groups of trace rows as lanes on a butterfly network, for
+random-access machines and against arithmetic circuits. What is new here is the realization of that template inside one
+deterministic \emph{multitape} verifier, with every cost charged to tape steps: the network whose base graph is the head-movement
+skeleton of a parity machine, the Bene\v{s}-routed lanes with deterministically computed switch settings (which preserve the
+count modulo~$2$), the locally checkable compressor records with the locality lemma of radii $3/6/7$ and $1$
+(Lemma~\ref{lem:locality}), the uniquely checkable witness, the batched-lookup time accounting, and the wrapper with the parity
+time hierarchy (Section~\ref{sec:wrapper}).
 \item[(iii)] The stronger form for nondeterministic, parity and unambiguous machines (Section~\ref{sec:utime}).
 \item[(iv)] The Lean~4 proof of both theorems, built on OpenAI's Lean library (Section~\ref{sec:lean}).
 \end{enumerate}
@@ -192,12 +206,15 @@ ports and runs its argument over the rationals; that implication says nothing ab
 makes the combination free of Weak ETH. Likewise, OpenAI's Lean library proves its multiplication lower bound under Weak ETH also
 for sound nondeterministic machines (\src{OAI/Computability/MultitapeWeakETH/Main.lean}); Lemma~\ref{lem:A} below is the analogue
 for nondeterministic deciders of $\TRANS$ in characteristic~$2$. The dichotomy on ports is OpenAI's own template for circuits
-(CL \src{intro.tex} l.131--139); we found it applied to uniform time classes nowhere.
+(CL \src{intro.tex} l.131--139); we found it applied to uniform time classes nowhere. The main idea of Lemma~P is also
+OpenAI's, from CL's theorem ``Clock gap'' for random-access machines against arithmetic circuits (Section~\ref{sec:intro},
+item (ii)); Lemma~P is its multitape form. The first two versions of this paper did not cite that theorem; they should have.
 
 \paragraph{Tightness of Case~1.} The reduction of Harvey and van der Hoeven~\cite[Corollary 6.2]{HvdH} decides transposition in
 time $O(M(m)+m\log\log m)$ for a matrix of $m$ bits, here $m=N^2=n/2$, where $M(m)$ is the time of a multitape multiplier on
-$m$-bit operands; T gives
-$M(m)=m(\log m)^{1/2+o(1)}$ and uses this reduction itself (\src{T/lower.tex} l.344--356). So
+$m$-bit operands. T's unconditional \emph{upper} bound, a fixed multitape multiplier, gives
+$M(m)\le m(\log m)^{1/2+o(1)}$ (T's matching lower bound for multiplication assumes Weak ETH and is not used here), and T uses
+this reduction itself (\src{T/lower.tex} l.344--356). So
 $\TRANS\in\DTIME(n(\log n)^{1/2+o(1)})$, and Proposition~\ref{prop:trans} is tight up to a factor $(\log n)^{o(1)}$.
 (Tal~\cite{Tal} gives $o(N\log N)$ sorting and a transposition bound from the September 2026 OpenAI multiplication preprint; we do
 not need it.)
@@ -249,8 +266,11 @@ computations.) Consequently no computation ever moves a head to a negative cell.
 A \emph{deterministic} machine has at most one transition for each state and scanned tuple; a \emph{nondeterministic} machine
 (NTM) has finitely many. A \emph{computation} on $x$ is a finite sequence of configurations, each obtained from the previous by
 one transition, ending in a halting state; it is \emph{accepting} if this state is accepting. We write $\acc(M,x)$ for the
-number of accepting computations. A machine \emph{runs in time} $f$ if on every input of length $n$ every computation halts
-within $\max(f(n),1)$ steps. A function $f$ is \emph{time constructible} if some deterministic machine on input $1^n$ writes $f(n)$ in
+number of accepting computations. A machine \emph{runs in time} $f$ if on every input of length $n$ every maximal branch of its
+computation tree halts within $\max(f(n),1)$ steps; equivalently, no sequence of $\max(f(n),1)+1$ transitions starts at the
+initial configuration. (This is the clock $\forall c\ \neg\,\mathrm{Reach}(\mathrm{init}\,x,\,T+1,\,c)$ of the Lean statements.
+Bounding only the computations that halt would not suffice: a machine with one short accepting branch and one infinite branch
+does not run in time $f$.) A function $f$ is \emph{time constructible} if some deterministic machine on input $1^n$ writes $f(n)$ in
 binary in $O(f(n))$ steps; $n^2$ is time constructible.
 
 \begin{definition}[Classes]\label{def:classes}
@@ -307,6 +327,12 @@ Let $t$ be time constructible with $t(n)\ge n$. There is a language in $\parTIME
 with $t'(n)=o(t(n))$.
 \end{theorem}
 \begin{proof}
+\emph{Startup.} We may assume that every NTM $M$ makes at least one transition on every input: replace $M$ by the machine
+$M^{+}$ that starts in a fresh state, makes one deterministic transition that writes back the scanned symbols, moves no head and
+enters the old initial state, and then runs $M$. Its accepting computations are in bijection with those of $M$, and it runs in time
+$t_M+1$. Without this step an initially halted $M$ has the empty transcript, which rule (i) below never produces. The universal
+machine applies this normalization to $\langle M\rangle$ itself.
+
 \emph{Transcripts.} Let $M$ be a $k$-tape NTM with transition set $\Delta$. A \emph{transcript} is a word over $\Delta$. Fix a
 machine $U$ with a fixed number of tapes that, given the code $\langle M\rangle$ and input $x$, (i) writes nondeterministically a
 transcript $\delta_1\delta_2\cdots\delta_\ell$, one transition at a time, each as a fixed-length binary code (invalid codes
@@ -316,18 +342,24 @@ tape $i$ on a work tape, checking for every $j$ that $\delta_j$ reads the symbol
 iff all checks pass and $\delta_\ell$ enters an accepting state. Each computation of $M$ on $x$ has exactly one transcript, and a
 transcript passes all checks iff it is the transcript of a computation; the checks are deterministic. Hence the accepting
 computations of $U$ on $(\langle M\rangle,x)$ are in bijection with those of $M$ on $x$, and if $M$ runs in time $t_M$, then every
-computation of $U$ that writes the transcript of a computation of $M$ halts within $c_M\,t_M(n)$ steps, where $c_M$ depends only on
+computation of $U$ that writes the transcript of a computation of $M$ halts within $c_M\,(t_M(n)+1)$ steps after a deterministic
+setup that copies $x$ to the replay tape of tape~$1$ ($O(n)$ steps), where $c_M$ depends only on
 $\langle M\rangle$ (this is the two-tape simulation of Book, Greibach and Wegbreit, which is parsimonious). A computation of $U$
 that writes an invalid transcript may run longer, but it never accepts.
 
 \emph{Diagonalisation.} Let $D$ be the NTM that on input $z$ of length $n$ first writes $t(n)$ on a clock tape and then branches
 into two computations. The first accepts at once. The second reads $z$ as $\langle M\rangle 0 1^j$ (rejecting if $z$ has no such
-form), runs $U$ on $(\langle M\rangle,z)$ and decrements the clock once per step of $U$ (Lemma~\ref{lem:countdown}); it rejects on
-underflow and otherwise accepts iff $U$ accepts. $D$ runs in time $O(t)$. Let $M$ run in time $t'=o(t)$. For all large $j$, on
-$z=\langle M\rangle01^j$ every computation of $U$ on a valid transcript ends before the clock, and every other one rejects (by a
+form), performs the $O(n)$ setup of $U$, then runs $U$ on $(\langle M\rangle,z)$ and decrements the clock once per step of $U$
+after the setup (Lemma~\ref{lem:countdown}); it rejects on underflow and otherwise accepts iff $U$ accepts. The setup is charged
+outside the clock, so every branch of $D$ halts within $O(n+t(n))=O(t(n))$ steps, as $t(n)\ge n$; for the only clock used in this
+paper, $t=n^2$, the setup is $o(t)$ in any case. Let $M$ run in time $t'=o(t)$. For all large $j$, on
+$z=\langle M\rangle01^j$ every computation of $U$ on a valid transcript ends before the clock (since $c_M(t_M+1)=o(t)$), and every other one rejects (by a
 check of $U$ or by the clock), so $\acc(D,z)=1+\acc(M,z)$, which has the other parity.
 Thus $L_\oplus(D)$ differs from $L_\oplus(M)$ at $z$. Every language of $\parTIME(t')$ is $L_\oplus(M)$ for such an $M$.
 \end{proof}
+The Lean proof (\src{P1Hier/}) proves a variant sufficient for the final theorems: for each $q\ge1$, a language with a quadratic
+parity verifier that defeats every verifier at the guess and time scale $\lfloor n^2/\lceil(\lfloor\log n\rfloor+1)^{1/q}\rceil\rfloor$,
+with machine codes, bounded transcripts and canonical padding. It does not state Theorem~\ref{thm:hier} for general $t$.
 
 %======================================================================
 \section{The inputs H1--H12 from the OpenAI preprints}\label{sec:hyp}
@@ -491,9 +523,13 @@ number $s_0$ of shrinking substeps (H10) followed by one refresh substep (H11); 
 positions by its own fixed $K$, the refresh keeps it, and the product $\kappa_0>2$ of the $K$'s of a block gives
 $P_i=P_0/\kappa_0^{i}$ positions at the start of block $i$; and (proof, l.548--551) once final arc bits and term choices are fixed,
 each final vertex sums only its own hidden indices, because each substep sends each entire old vertex to one new position.
-\emph{Scope.} The expansion is the one built by H9--H11, and all of the above holds for every proper colouring in H9(i), every
-choice of tag offsets that satisfies H9(v), every division of payloads as evenly as possible and either tie rule of the layout:
-EG's proof uses only these properties of the choices.
+\emph{Scope.} The expansion is the one built by H9--H11. EG proves a fixed schedule, one parameter solution and the estimates
+for every admitted term history. The proof below uses only \emph{one} fixed schedule: the deterministic rules listed under
+``Fixed choices'' in Section~\ref{subsec:witness}. EG's argument applies to them verbatim (a balanced rounding bounds the same sum
+of squares, either tie of the layout attains the minimum, and any proper colouring and valid tag offsets give the same role
+counts). Our earlier gloss that H8 holds for \emph{every} admissible choice is a reading of EG's proof and is not needed. The Lean
+proof uses OpenAI's own fixed construction (\texttt{Compression.exists\_iterated\_compression} certifies its own executed choices)
+and needs no all-choices statement.
 \end{hyp}
 
 \begin{hyp}[EG Lemma \texttt{lem:compressor-slots} and the construction in its proof; \src{EG/compressor-appendix.tex} l.9--105]\label{H9}
@@ -658,6 +694,27 @@ differ. This takes $O(n)$ steps and $2\lceil\log N\rceil\le\lfloor\log n\rfloor+
 If $\NTIME[n;\lfloor\log n\rfloor+1]\subseteq\DTIME(n(\log n)^\sigma)$ then $\TRANS\in\DTIME(n(\log n)^\sigma)$, and a machine running in time
 $O(n(\log n)^\sigma)=o(n\sqrt{\log n})$ contradicts Proposition~\ref{prop:trans} at $n=2N^2$.
 \end{proof}
+
+\begin{remark}[Malformed lengths and the Lean names]\label{rem:validsq}
+Let $\mathrm{ValidSq}$ be the set of words of length $2N^2$ for some $N\ge1$. $\TRANS\subseteq\mathrm{ValidSq}$, so
+$\overline{\TRANS}$ contains every word of malformed length. The Lean language \texttt{coTRANS} (\src{lean/P1Case1/Flip.lean})
+is the set of words of length $2N^2$ with a mismatch; it contains \emph{no} word of malformed length, and the Lean witness of the
+stronger form is $\neg\texttt{coTRANS}$ (\src{lean/P1C1U/Transpose.lean}), which contains \emph{every} such word. So
+$\overline{\TRANS}\ne\texttt{coTRANS}$ and $\TRANS\ne\neg\texttt{coTRANS}$ on every malformed length (for example the one-bit
+word $0$, and the empty word). The two normalizations are related by
+\[
+ \overline{\TRANS}=\overline{\mathrm{ValidSq}}\cup\texttt{coTRANS},\qquad \TRANS=\mathrm{ValidSq}\cap\neg\texttt{coTRANS},
+\]
+and $\mathrm{ValidSq}$ is decided deterministically in $O(n)$ steps (count $n$ by Lemma~\ref{lem:countdown}, then
+$\operatorname{poly}(\log n)$ arithmetic). Running this test first and making one fixed deterministic decision on malformed
+lengths converts a verifier or machine for either normalization into one for the other, with the same guess budget, a constant
+factor in time, and the same number of accepting computations on every input of valid length (at most one on the others), so
+parity and unambiguity are preserved. All lower bounds concern inputs of valid length; neither existential theorem depends on the
+normalization. The Lean statement \texttt{TransLowerBound} (\src{Flip.lean}) is an all-pairs form: a clock $T$ valid on every pair
+$(X,Y)$ of side $N$ satisfies $T\ge c_M\,2N^2\sqrt{\log(2N^2)}$; it suffices for Corollary~\ref{cor:case1}. The yes-side form of
+Proposition~\ref{prop:trans} and Lemma~\ref{lem:A} corresponds to the Lean interface \texttt{RecognizesTrans}
+(\src{Transpose.lean}): one short accepting computation on each yes instance and none on any no instance.
+\end{remark}
 
 %======================================================================
 \section{Case 2: characteristic 2 has ports}\label{sec:case2}
@@ -1142,13 +1199,19 @@ regularization in $\mathrm{poly}(N)=\lambda^{O(1)}$. C10 fetches $\Ball_\ell(\ma
 search over the addresses in the base records, then applies Lemma~\ref{lem:locality}(c). C12 is one scan.
 
 C13: starting from $v$ at level $\Lambda$, for $\ell=\Lambda-1,\dots,0$ the verifier fetches, in $7$ rounds, the level-$\ell$ balls of
-radius $6$ around the parents of the occurrences found so far, and computes their kernel descriptions (Lemma~\ref{lem:locality}). By
-H8 there are at most $C_2^T\le\lambda^{1/64}$ occurrences in the whole expansion, so each round has $\lambda^{O(1)}$ requests. Then
+radius $6$ around the parents of the occurrences found so far, and computes their kernel descriptions (Lemma~\ref{lem:locality}).
+One invocation checks one address $\gamma$, so C13 cannot assume that C4 or C10 pass; it must halt quickly on a dishonest witness
+too. The traversal is therefore guarded \emph{during} the backward discovery, before any field is materialized: every address is
+checked to be in range before it is fetched; each newly found occurrence is counted when it is appended to the frontier, and the
+verifier rejects as soon as the count would exceed $C_2^T\le\lambda^{1/64}$; and the cumulative claimed width of hidden fields is
+compared with $\lambda^{3/4}$ as each field is discovered, with rejection as soon as it would exceed it. Fixed local degree and
+the fixed panel size bound the work between two comparisons by $\lambda^{O(1)}$, so every round has $\lambda^{O(1)}$ requests on
+every witness. On a witness $u(\sigma,\iota,z)$ neither cap is reached for $n\ge n_M$, by H8 and \eqref{eq:hidden}. (The Lean tape
+program enforces the same caps incrementally: \src{lean/P1SolCone/CheckedBudget.lean}, \src{ReachableSize.lean}.) Then
 it fetches $z|_v$ (one round, offsets from (P4) and (P2) of the bases that carry the arcs of $v$), and for the level-$0$ factors
-the relevant pieces of $\sigma$, directory entries and input bits (one scan of $x$, $O(n)$). If the description claims more than
-$\lambda^{3/4}$ hidden bits, or more than $C_2^T$ occurrences, it rejects. Otherwise it enumerates all assignments of the at most
-$\lambda^{3/4}$ claimed hidden bits (for a true expansion there are at most $c_M\lambda^{17/32}$ of them, by \eqref{eq:hidden}, so
-true expansions are never rejected for large $n$); for each it evaluates at most $C_2^T$ occurrences: map entries by H6
+the relevant pieces of $\sigma$, directory entries and input bits (one scan of $x$, $O(n)$). It enumerates all assignments of the
+at most $\lambda^{3/4}$ claimed hidden bits (for a true expansion there are at most $c_M\lambda^{17/32}$ of them, by
+\eqref{eq:hidden}); for each it evaluates at most $C_2^T$ occurrences: map entries by H6
 ($\lambda^{O(1)}$, with $\kappa\in\F_2$ hardwired, so a monomial is $0$ or $1$), ties, pins and routing factors, and interval tables
 $\Phi_i$ by enumerating $2^{e_MB}$ code strings. This costs $2^{O_M(\lambda^{3/4})}=t^{o(1)}$ steps. In all C13 costs
 $O((\Lambda+1)(m+n))+t^{o(1)}=O_M(m\log\lambda)$, since $\Lambda=(s_0+1)T=O(\log\lambda)$ and $n\le m$.
@@ -1399,12 +1462,17 @@ need the input.
 \begin{enumerate}
 \item \emph{Machines.} The machines of this text have one-way tapes with an end marker and the guess on a second tape. The Lean
   machines have two-way tapes and take the guess as a prefix of the input. The two models give the same classes, since each
-  simulates the other in $O(n+g)$ extra steps ($g$ the number of guess bits). This equivalence is argued in words; it is not in
-  Lean.
+  simulates the other with a constant factor per step and $O(n+g+1)$ setup ($g$ the number of guess bits), on every branch and
+  preserving accepting computations bijectively, so $\sigma$ is unchanged. This equivalence is now machine-checked; see the
+  paragraph ``The standard-model bridge'' below.
+\item \emph{Clock.} Both texts bound every branch (Section~\ref{sec:models}): Lean's clock is
+  $\forall c\ \neg\,\mathrm{Reach}(\mathrm{init}\,x,\,T+1,\,c)$.
 \item \emph{Constants.} The clocks and the number of guess bits at $n\le1$ differ by constants. The classes are the same.
 \item \emph{The case split.} Lean splits, by excluded middle, on one proposition: whether the algebraic closure of $\F_2$ has
   ports in the sense of OpenAI's library. This text splits on ``characteristic $2$ has ports'' and uses H1(b) to pass between
   fields of characteristic $2$. The Lean proof does not need H1(b). In both forms $\sigma$ is not effective.
+\item \emph{The named Case-1 witness.} Lean's \texttt{coTRANS} and $\overline{\TRANS}$ differ on malformed lengths; the linear-time
+  guard of Remark~\ref{rem:validsq} reconciles them. The existential theorems do not name a language.
 \end{enumerate}
 
 \paragraph{Which part of this text is in which folder.} The table is a guide to the folders of \src{lean/}. It is not a
@@ -1428,6 +1496,7 @@ The checks as tape programs within the time bound & \texttt{P1ProgDir/}, \texttt
 Parity bookkeeping and assembly of Lemma~P & \texttt{P1Count/}, \texttt{P1Int/} \\
 Wrapper (Section~\ref{sec:wrapper}); the step from the closure of $\F_2$ to a finite algebra; $\NTIME(n)$ & \texttt{P1Wrap/}, \texttt{P1NTime/}, \texttt{P1Final/} \\
 Stronger form (Section~\ref{sec:utime}) & \texttt{P1C1U/}, \texttt{P1Final/} \\
+The machines of this text (Section~\ref{sec:models}) and their equivalence with the Lean machines & \texttt{StandardMTBridge/} (separate library) \\
 \hline
 \end{tabular}
 \end{center}
@@ -1442,7 +1511,28 @@ theorem.
   Section~\ref{subsec:panels}. It was found when a Lean step failed: the stored energy sums were known only modulo a power of two.
 \end{enumerate}
 
-\paragraph{What is not formalized.} The equivalence of the two machine models above; the comparison with prior work
+\paragraph{The standard-model bridge.} The library \src{lean/StandardMTBridge/} ($14$ modules, $3{,}759$ lines; it imports
+only Mathlib and \src{C1Challenge/}) formalizes the machines of this text: one-way tapes with a left endmarker, the all-branch
+clock $C\max(f(n),1)$, and verifiers with the guess of $\lfloor2\log_2\max(n,2)\rfloor$ bits on a second tape. It proves
+\texttt{dtime\_iff}, \texttt{ntime\_iff}, \texttt{parity\_iff}, \texttt{utime\_iff}, \texttt{limited\_iff} and
+\texttt{coLimited\_iff}: $\DTIME(f)$, $\NTIME(f)$, $\parTIME(f)$, $\mathrm{UTIME}(f)$, $\NTIME[n;\lfloor2\log n\rfloor]$ and
+$\coNTIME[n;\lfloor2\log n\rfloor]$ are the same classes in both models, the first four for every clock $f$ that dominates linear
+time, in particular $f(n)=n$ and $f(n)=n(\log n)^\sigma$ for $\sigma>0$. The simulations are explicit: a machine running in time $t$ is simulated within $a(t+n+1)$ steps with $a=2$
+between plain machines in either direction (deterministic and nondeterministic), and a verifier within $a(t+n+g+1)$ steps, $g$
+the number of guess bits, with $a=3$ from the guess-tape layout to the guess-prefix layout and $a=4$ back. The nondeterministic
+simulations come with bijections \texttt{Paper.AccComp M x}~$\simeq$~\texttt{V.AccComp x} between accepting computations, so parity and
+unambiguity transfer. The theorems \texttt{paper\_c1\_of\_lean}, \texttt{paper\_c1\_ntime\_of\_lean}, \texttt{paper\_c1u\_of\_lean}
+and \texttt{paper\_utime\_of\_lean} turn each of the four closed statements of \src{C1Challenge/} into the same statement about
+the machines of this text, with the same $\sigma$ and the same language (\texttt{lean\_c1\_ntime\_of\_paper} and
+\texttt{lean\_utime\_of\_paper} give the converses). A \texttt{run\_meta} check in \src{lean/StandardMTBridge.lean} confirms that
+the hypothesis of each of the four is, as a Lean term, the type of \texttt{C1Challenge.c1}, \texttt{c1\_ntime}, \texttt{c1u} and
+\texttt{c1u\_utime}, so in a build that contains both libraries, applying it to \texttt{P1Final.c1\_ntime\_closed} or
+\texttt{P1Final.c1u\_utime\_closed} is one line. The library has no \texttt{sorry} and no axiom of its own; a second
+\texttt{run\_meta} check fails the build unless every main theorem depends only on \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}; and \texttt{lake build StandardMTBridge} passes. It is not part of the closure of $3{,}067$ files
+described above and was not re-checked by \texttt{leanchecker} or \texttt{lean4lean}.
+
+\paragraph{What is not formalized.} The comparison with prior work
 (Section~\ref{sec:prior}); the remarks of Section~\ref{sec:remarks}; and the match between the inputs H1--H12 as restated in
 Section~\ref{sec:hyp} and the OpenAI preprints, which the Lean proof does not need. No professional mathematician has refereed
 the Lean statements; two blind readings of each main statement by other models are recorded in \src{LEAN-STATEMENT.md}.
@@ -1479,7 +1569,7 @@ part: \texttt{wire\_cost\_le}; H5: \texttt{paired\_entropy\_at\_placement}; H6: 
 \src{OAI/Computability/VPVNP/MotifConversion.lean} l.327; for H8, \texttt{Compression.exists\_iterated\_compression} under
 \texttt{HasWireExpanders} proves the bounds of H8 for OpenAI's own construction, which is not literally H8 with the scope used
 here). In this text the other inputs, or parts of inputs, rest on our reading of the preprints: H1(b), H1(d) in characteristic $2$, the class
-$\X_2$ of H2, H3 in the general-class form, H4, H7, the scope of H8 over all admissible choices, and the constructions H9--H12, whose match with
+$\X_2$ of H2, H3 in the general-class form, H4, H7, the fixed-schedule scope of H8 (see H8), and the constructions H9--H12, whose match with
 OpenAI's Lean construction files this text does not check (Remark~\ref{rem:weak}); the accompanying file HYPOTHESES.md has the table. The Lean proof does not depend on these readings (Section~\ref{sec:lean}). Weak ETH is not used: Case~1 replaces it by the no-ports hypothesis itself.
 \end{remark}
 

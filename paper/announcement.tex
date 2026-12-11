@@ -1,0 +1,357 @@
+\documentclass[10pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,array,tabularx}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{tt}
+\emergencystretch=2em
+\setlength{\parskip}{2pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\DTIME}{\mathrm{DTIME}}
+\newcommand{\NTIME}{\mathrm{NTIME}}
+\newcommand{\coNTIME}{\mathrm{coNTIME}}
+\newcommand{\UTIME}{\mathrm{UTIME}}
+\newcommand{\parTIME}{\oplus\mathrm{TIME}}
+\newcommand{\TRANS}{\mathrm{TRANS}}
+\newcommand{\acc}{\#\mathrm{acc}}
+\newcommand{\Ball}{\mathrm{Ball}}
+\newcommand{\tl}[1]{\texttt{#1}}
+
+\title{\vspace{-1.2em}A polylogarithmic separation of linear nondeterministic\\ and deterministic multitape time\\[3pt]
+\large Research announcement and verification guide}
+\author{Jack Ryan}
+\date{11 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+\begin{abstract}\noindent
+For multitape Turing machines we show that there is $\sigma>0$ with
+$\NTIME[n;\lfloor2\log n\rfloor]\not\subseteq\DTIME(n(\log n)^\sigma)$, and more strongly
+$\coNTIME[n;\lfloor2\log n\rfloor]\not\subseteq\NTIME(n(\log n)^\sigma)\cap\parTIME(n(\log n)^\sigma)\supseteq\UTIME(n(\log n)^\sigma)$.
+The best previous unconditional factor was of iterated-logarithm type. The proof is a dichotomy on whether characteristic~$2$
+``has ports'' in the spectral geometry of tensors of OpenAI's preprints of 24 November 2026 (EG, CL, T). Without ports, a
+characteristic-2 form of T's transposition lower bound applies with no Weak ETH. With ports, a multitape realization of CL's
+``Clock gap'' compression template speeds up parity time $n^2$ and contradicts the parity time hierarchy. The paper proof is
+relative to twelve explicitly stated inputs H1--H12 from those preprints. The Lean~4 proof assumes none of them: it compiles
+OpenAI's library in the same closure; the four targets sit in 327 lines importing only Mathlib, and a separate library
+proves the textbook model equivalent.
+\end{abstract}
+
+\noindent{\small\textbf{Provenance.} Directed and reviewed by the author; proofs and Lean code found and written with Claude
+(Anthropic), GPT-6.2 Astra (OpenAI) and Gemini 4 Neon (Google). Not yet refereed by a professional mathematician. Paper (38
+pp.), Lean~4 sources, audit logs: \url{https://github.com/jackryan225/ntime-dtime-polylog}, DOI 10.5281/zenodo.24527297.}
+
+\section{Statements and scope}
+
+\paragraph{Model.} A $k$-tape machine has one-way tapes with a left endmarker, input on tape 1, and moves each head by
+$-1,0,+1$ per step. It \emph{runs in time} $f$ if every maximal branch halts within $\max(f(n),1)$ steps, i.e.\ no path of length
+$\max(f(n),1)+1$ exists. $\DTIME(f)$: deterministic, time $O(f)$. $\NTIME[f;g]$: there is a deterministic verifier $V$ that reads $x$ and a
+$g(n)$-bit guess $y$ on a second tape, halts in $O(f)$ steps on every $y$, and $x\in A\iff\exists y\,V(x,y)=1$; $\coNTIME[f;g]$ uses
+$\forall y$. $\NTIME(f)$, $\parTIME(f)$, $\UTIME(f)$: an NTM running in time $O(f)$ accepts iff $\acc(M,x)\ge1$, iff $\acc(M,x)$ is
+odd, and iff $\acc(M,x)=1$ under the promise $\acc\le1$, respectively. So $\DTIME\subseteq\UTIME\subseteq\NTIME\cap\parTIME$.
+
+\begin{theorem}[Main theorem]\label{thm:main}
+There is $\sigma>0$ such that $\NTIME[n;\lfloor2\log n\rfloor]\not\subseteq\DTIME(n(\log n)^\sigma)$. Hence
+$\NTIME(n)\not\subseteq\DTIME(n(\log n)^\sigma)$.
+\end{theorem}
+
+\begin{theorem}[Stronger form]\label{thm:U}
+There are $\sigma>0$ and $L\in\coNTIME[n;\lfloor2\log n\rfloor]$ with $L\notin\NTIME(n(\log n)^\sigma)\cap\parTIME(n(\log n)^\sigma)$.
+In particular $\coNTIME[n;\lfloor2\log n\rfloor]\not\subseteq\UTIME(n(\log n)^\sigma)$.
+\end{theorem}
+
+Theorem~\ref{thm:U} implies Theorem~\ref{thm:main} because $\DTIME$ is closed under complement. The proof uses only
+$\lceil\log n\rceil+\lceil\log\log n\rceil+2$ guess bits; $\lfloor2\log n\rfloor$ is a safe round number.
+
+\paragraph{What is not claimed.}
+(1) $\sigma$ is not effective: it is $1/4$ or $s/2$ according to a case split we cannot decide, with $s$ depending on constants
+whose existence EG asserts. The witness language also depends on the case. (2) Multitape machines only: on RAMs $\TRANS$ is in
+linear time. (3) No $\NTIME$ versus $\coNTIME$ separation, no space bound, no consequence for $\mathrm P$ versus $\mathrm{NP}$.
+(4) The argument does not relativize, and cannot: for a suitable oracle $\NTIME^A(n)=\DTIME^A(O(n))$ (Hemmerling 2011, Prop.~15).
+(5) No fine-grained hypothesis is used.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright}p{0.30\textwidth}>{\raggedright}X>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
+\toprule
+Work & Bound & Status \\ \midrule
+Paul--Pippenger--Szemer\'edi--Trotter, FOCS 1983 & $\NTIME(n)\ne\DTIME(n)$ & unconditional \\
+Santhanam, CCC 2001 & $\NTIME(n\sqrt{\log^*n})\ne\DTIME(n\sqrt{\log^*n})$ & unconditional \\
+Williams, MathOverflow 4953 (2009); Chen--Wang, ECCC TR26-006, fn.~3 & $\NTIME(n)\not\subseteq\DTIME(o(n(\log^*n)^{1/4}))$, stated as best known & unconditional \\
+Williams, STOC 2025 & $\mathrm{TIME}[t]\subseteq\mathrm{SPACE}[O(\sqrt{t\log t})]$ (time versus space) & unconditional \\
+Lingas, arXiv:2011.02428v5 & $\mathrm{NDTIME}(c\log n,n)\not\subseteq\DTIME(n^{1+\delta})$ & fine-grained hypotheses \\
+OpenAI T (2026), short corollary & $\NTIME[n;\lfloor\log n\rfloor+1]\not\subseteq\DTIME(n(\log n)^{\sigma})$, all $\sigma<\frac12$ & Weak ETH \\
+OpenAI EG, CL (2026) & iterated compressor under ports; ports dichotomy and ``Clock gap'' for circuits & tools used here \\
+\textbf{This work} & Theorems~\ref{thm:main} and \ref{thm:U} & paper: H1--H12; Lean: none \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{The dichotomy and the credit boundary}
+
+\paragraph{Ports.} For a field $\F$ and points $x_i$ of a spectral space over $\F$ indexed by the vertices of a regular
+multigraph with walk matrix $G$, put $\mathcal E_G(x)=\frac1{|V|}\sum G_{ij}d(x_i,x_j)^2$ and
+$\mathcal V(x)=\frac1{|V|^2}\sum d(x_i,x_j)^2$. $\F$ \emph{has ports} (EG \tl{def:ports}) if some bounded-degree family of unbounded
+order satisfies $\mathcal V\le\gamma\,\mathcal E_G$ for one $\gamma$ and all such placements. This depends only on the
+characteristic. The proof splits on characteristic~$2$ (in Lean: on \tl{PortTwo}, ports over $\overline{\F}_2$, by excluded middle).
+
+\smallskip
+\noindent\fbox{\parbox{0.975\textwidth}{\small
+\textbf{Case 1: characteristic 2 has no ports.} Then the Hadamard class $\mathcal X_2$ has no ports. CL's logarithmic Poincar\'e
+obstruction gives T's geometric placement over $\F_2$ (H4); with T's entropy lemma over $\F_2$ (H5) every deterministic decider of
+$\TRANS$ needs $\Omega(n\sqrt{\log n})$ steps; Lemma~\ref{lem:A} extends this to all NTMs. Since
+$\TRANS\in\coNTIME[n;\lfloor\log n\rfloor+1]$, Theorem~\ref{thm:U} holds with $L=\TRANS$, $\sigma=1/4$ (any $\sigma<1/2$).
+
+\smallskip
+\textbf{Case 2: characteristic 2 has ports.} Then EG's compressor (H6--H12) runs over $\F_2$ with fixed constants $d_0,b_0,C_2$.
+Lemma~P below gives $\parTIME(n^2)\subseteq\oplus[m]\cdot\forall[k]\cdot\DTIME(m\log\log n)$ with $m=n^2(\log n)^{-s+o(1)}$,
+$k=\lceil\log n^2\rceil$. Padding gives $A''\in\coNTIME[\nu;2\log\nu]$, and $A''\in\parTIME(\nu(\log\nu)^{s/2})$ would put the
+hierarchy language $A$ in $\parTIME(o(n^2))$. So $L=A''$, $\sigma=s/2$.}}
+
+\smallskip
+\paragraph{Why Weak ETH disappears.} T proves the transposition (and multiplication) lower bound under variable-count Weak ETH,
+which it uses at exactly one point: to show that characteristic $0$ has no ports (T \tl{lower.tex} l.70--73). In Case~1 we take
+``characteristic 2 has no ports'' as the hypothesis itself and run T's argument over $\F_2$; the rest of T's argument is
+field-free (H4) or already field-general in OpenAI's Lean (H5: \tl{paired\_entropy\_at\_placement}). Case~2 handles the
+complementary world, where ports exist and the compressor becomes available. Neither branch assumes anything about ETH.
+
+\paragraph{What is OpenAI's.} Spectral wire geometry, ports, motif conversion and the iterated compressor (EG); the ports
+dichotomy as a template for circuit lower bounds, the logarithmic Poincar\'e obstruction, and the theorem \emph{Clock gap}
+(CL \tl{gap.tex} l.48--75, proof l.184--319), which compresses the count of a clocked counting computation of a random-access
+machine, guesses the compressed record, checks it by small local jobs, and routes groups of trace rows as lanes on a butterfly,
+to obtain lower bounds against arithmetic circuits; the tape transposition bound under Weak ETH (T); and the Lean library
+(\tl{openai/math@3344da5}).
+
+\paragraph{What is new here.} (i) Using the ports dichotomy for a uniform time separation, which removes Weak ETH; Case~1 needs the
+characteristic-2 transfers H4, H5. (ii) Lemma~P: the realization of the Clock-gap template inside one deterministic multitape
+verifier, with every cost charged to tape steps. This needs the head-movement skeleton in the compressor's base graph, Bene\v{s}
+lanes with computed (never guessed) switch settings, a one-substep locality lemma of radius $3/6/7$ (refresh: $1$), a witness that
+passes all checks for exactly one value per summand, and batched tape lookups. (iii) The extension to $\NTIME\cap\parTIME$
+(Lemma~\ref{lem:A} and Lemma~B). (iv) A Lean~4 proof with no hypotheses (746 new files, two field-uniformity patches to OpenAI's
+library).
+
+\section{Case 1: no ports in characteristic 2}
+
+\paragraph{Partial transposition over $\F_2$.} (T \tl{thm:table} with H4, H5.) Fix $\rho<1-1/\sqrt2$ and $D$. If an $\F_2$ tensor
+network of bundle degree $\le D$ and bundle width $\le DN$, with row terminals $A_i$ and column terminals $B_k$, contracts to
+$\bigotimes_k e_{\mathrm{col}_k(X)}$ for at least $2^{(1-\rho)N^2}$ matrices $X$, then it has $P_0=\Omega_{D,\rho}(N\sqrt{\log N})$
+vertices. Proof: pin the rows, apply T's entropy inequality at the placement of H4; the terminal term is $(1-\rho)N^2-o(N^2)$, the
+central term is $\le N^2/\sqrt2+o(N^2)$, and the wire cost is $O(NP_0/\sqrt{\log P_0})$.
+
+\paragraph{From tapes to networks.} Let $M$ decide $\TRANS=\{XY: X,Y\in\{0,1\}^{N\times N},\,Y=X^T\}$ in time $T\le N^2\sqrt{\log N}$
+on yes instances. Cut tapes into blocks of $N$ cells and time into epochs of $N$ steps. In one epoch a head stays in its block or a
+neighbour, so there are $3^{r\lceil T/N\rceil}$ head-block records; a popular record $R$ is shared by a set $\mathcal G_R$ of
+$2^{N^2-O_M(1+T/N)}$ matrices. One vertex per epoch, block contents carried from use to next use, state and offsets on a chain:
+$O_M(N+T/N)$ vertices, wires of width $O_M(N)$. Determinism leaves at most one consistent labelling per input, so the contraction is
+the $0/1$ indicator ``$M$ accepts with record $R$'': no cancellation mod 2. Hence $N+T/N=\Omega(N\sqrt{\log N})$, i.e.\
+$T=\Omega_M(n\sqrt{\log n})$ at $n=2N^2$. The complement is verified with $2\lceil\log N\rceil\le\lfloor\log n\rfloor+1$ guess bits
+(the mismatch position) in $O(n)$ steps. Tightness: Harvey--van der Hoeven (FOCS 2025, Cor.~6.2) with T's unconditional \emph{upper}
+bound for a fixed multitape multiplier gives $\TRANS\in\DTIME(n(\log n)^{1/2+o(1)})$; T's matching multiplication lower bound
+assumes Weak ETH and is not used.
+
+\paragraph{The length guard.} Let $\mathrm{ValidSq}=\{w:|w|=2N^2,\,N\ge1\}$. The paper's $\overline{\TRANS}$ accepts all malformed
+lengths; the Lean language \tl{coTRANS} rejects them (and the Lean witness $\neg\tl{coTRANS}$ accepts them). Thus
+$\overline\TRANS=\overline{\mathrm{ValidSq}}\cup\tl{coTRANS}$. $\mathrm{ValidSq}$ is decidable deterministically in $O(n)$ steps,
+and testing it first, with one fixed decision on malformed lengths, converts between the normalizations while preserving guess
+budget, linear time, parity and unambiguity. All lower bounds live on valid lengths. (Lean's \tl{TransLowerBound} bounds a clock
+valid on all pairs of side $N$; the yes-side form used below is the interface \tl{RecognizesTrans}.)
+
+\begin{lemma}[Lemma A]\label{lem:A}
+If characteristic $2$ has no ports and an NTM $M$ accepts every $(X,X^T)$ and no $(X,Y)$ with $Y\ne X^T$, then for large $N$ some
+$X$ has no accepting computation on $(X,X^T)$ shorter than $c_MN^2\sqrt{\log N}$.
+\end{lemma}
+\begin{proof}[Proof idea]
+Build the network of a popular record $R$ (of fixed short accepting runs) with epoch tables $\sum_w z_{j,w}$, a fresh
+indeterminate for each epoch $j$ and each whole $N$-step transition-code word $w$. (One weight per transition would let runs with
+the same multiset of transitions share a monomial and cancel mod 2.) The contraction $P_{X,Y}\in\F_2[z]$ is $0$ identically if
+$Y\ne X^T$ (soundness), and for $X\in\mathcal G_R$ it is a nonzero sum of distinct multilinear monomials of degree $E=\lceil T/N\rceil$
+with coefficient $1$. \emph{Cube sum:} fix the variables outside one monomial $\mu$; the remaining multilinear polynomial in $E$
+variables summed over $\{0,1\}^E$ equals the coefficient of $\mu$, namely $1$. So $\Pr_z[P_{X,X^T}(z)=1]\ge2^{-E}$, and one
+assignment $z$ over $\F_2$ works for $2^{N^2-O(E)}\ge2^{\frac34N^2}$ matrices. The specialized network satisfies the partial transposition
+hypothesis over $\F_2$ itself, with no field extension.
+\end{proof}
+Lemma~A fails for parity machines: on $Y\ne X^T$ a positive even number of accepting paths may split into odd parts across
+records (a two-branch example is in the paper, Remark~8.6(2)). This is why Case~1 gives $\TRANS\notin\NTIME(n(\log n)^{1/4})$
+while Case~2 supplies the $\parTIME$ half.
+
+\section{Case 2: ports in characteristic 2}
+
+\paragraph{Parameters.} $t=n^2$, $\lambda=\lceil\log t\rceil$, $p=\lfloor\log\lambda\rfloor$; small blocks and small intervals of
+length $B=2^{\lfloor p/2\rfloor}\approx\lambda^{1/2}$; $N=2^{\lfloor19p/2\rfloor}$ lanes; big blocks and intervals of length $BN$;
+$T=\lfloor sp\rfloor$ compressor blocks with $s\le1/(64(1+b_0+\lceil\log C_2\rceil))$; witness length $m=(p+1)^6\lceil t/2^T\rceil
+\approx t\lambda^{-s}(\log\lambda)^6$.
+
+\paragraph{The network: skeleton in the base, lanes routed.} Routing a data-dependent head schedule through the lanes of a fixed
+lifted graph costs a factor $\Theta(\log t)$ in wire volume, which the saving $2^{-T}\le\lambda^{-s}$ cannot pay. Instead, the
+\emph{skeleton} $\sigma\in\{-1,0,1\}^{rIN}$ (small-block change of each head per small interval) enters only the \emph{base graph},
+which EG's compressor allows to be arbitrary. Each big interval touches at most three big blocks per tape (ownership lemma), and
+consecutive owners of a big block are linked. Lanes are the $N$ small blocks of a big block, equal to the $N$ small intervals of a
+big interval. Inside each big interval the access pattern ($6N$ sources to $6N$ destinations, padded to $8N$) and the state chain
+are routed by Bene\v{s} networks of depth $O(\log N)=O(\log\log t)$. The switch settings are \emph{computed} by the deterministic
+looping algorithm; guessing them would multiply each term by an even number of valid settings. Vertex splitting and zero-width
+twins give a fixed degree $d_0$. Then the contraction $Z_\sigma(x)$ of $N_{x,\sigma}$ counts accepting runs with skeleton $\sigma$
+mod 2, so $\sum_\sigma Z_\sigma(x)=\acc(M,x)\bmod2$. Sizes: $P_0=O_M(t\log\lambda/B)$ positions, widths $W_0=O_M(B)$.
+
+\paragraph{Compression.} $T$ blocks of EG's compressor, run with one fixed deterministic schedule (greedy colours and tag offsets in
+address order exactly as OpenAI's Lean \tl{orderedColor}/\tl{orderedTagOffsets}, larger pieces first, layout tie to layout 1), give
+$Z_\sigma=\sum_{\iota}\sum_z\prod_vW_v(z|_v;\iota)$ with final width $\ell\le O_M(t\lambda^{-s}\log\lambda)$, at most $C_2^T\le
+\lambda^{1/64}$ occurrences and at most $C_2^{2T}(W_0+1)=O_M(\lambda^{17/32})$ hidden bits per final vertex.
+
+\paragraph{Locality (radii 3/6/7/1).} For a shrinking substep, every motif anchored at $a$ (base of its thin end) with far base
+$y_D$ places all six parties at new bases whose parents lie on the path $a^+\!-a-y_D-y_D^+$: diameter at most $3$. So a motif touching a
+child of $x$ is anchored within distance $2$ of $x$, and its demands, terms and placement read panels within distance $1$ of the
+anchor: the unnumbered incidences, widths and kernels of $x$'s children depend on the panels of $\Ball(x,3)$. Slot numbers at the
+far end $x'$ (with $\mathrm{dist}(x,x')\le3$) are ranks in $x'$'s incidence list, hence depend on $\Ball(x,6)$, whose stored base
+records name the addresses in $\Ball(x,7)$. A refresh substep depends on $\Ball(x,1)$.
+
+\paragraph{Witness and uniqueness.} $u\in\{0,1\}^m$ holds S0 (the skeleton, $O(t\lambda^{-1/2})$ bits), S1 (owner directory),
+S2 (the panels of every level: base records, widths, colours, offsets, terms, energy prefixes; $O(t(\log\lambda)^2\lambda^{-1/2})$
+bits, because the $\ge(\lambda/2)^9$ lanes amortize per-base headers), and S3 ($z$, then zeros). A universal address $\gamma$ of
+$k=\lceil\log t\rceil$ bits selects one local check: C1--C4 (skeleton, directory, level 0), C5--C6 (greedy scans: higher-address
+neighbours read as $0$, so address-order induction works locally), C7--C9 (admitted terms, energy prefixes, layout bit), C10 (one
+substep via the locality lemma), C11--C12 (final prefixes; every S3 bit at position $\ge L$ is $0$), C13 ($W_v(z|_v;\iota)=1$).
+Each summand $(\sigma,\iota,z)$ has exactly one passing witness, so $\#\{u:\forall\gamma\,V=1\}\equiv\acc(M,x)\pmod 2$.
+
+\paragraph{C13 on dishonest witnesses.} One invocation checks one $\gamma$, so C13 cannot assume C4 or C10 hold. The backward
+traversal rejects out-of-range addresses before fetching, counts occurrences as they are appended (reject above $C_2^T$), and
+compares cumulative hidden width with $\lambda^{3/4}$ before materializing fields. Each round then has $\lambda^{O(1)}$ requests on
+every witness, and honest expansions never hit the caps (Lean: \tl{P1SolCone/CheckedBudget.lean}).
+
+\paragraph{Tape costs.}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+Primitive & Mechanism on tapes & Cost \\ \midrule
+Countdown from $g$ & low bit under head, amortized borrows & $O(g+\log g)$ \\
+$r$ lookups in $u$ & sort requests, one scan, sort back & $O(m+(r\log m+\sum\ell_i)\log r)$ \\
+C1--C9, C11, C12 & $O(1)$ lookup rounds, $\lambda^{O(1)}$ local work & $O(m)$ \\
+C10 & 7 breadth-first lookup rounds for $\Ball(x,6)$ & $O(m)$ \\
+C13 & $O(\log\lambda)$ levels $\times$ 7 rounds; brute force over $\le\lambda^{3/4}$ bits & $O_M(m\log\lambda)+t^{o(1)}$ \\ \bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The field of the parameters.} In the paper H8 is applied over $\F_2$, so $W_v\in\{0,1\}$. The Lean proof obtains the
+parameter solution in $\overline{\F}_2$, passes to the finite $\F_2$-algebra $F$ generated by its entries, and fixes a basis and an
+$\F_2$-linear $\ell:F\to\F_2$ with $\ell(1)=1$. Since $\ell$ is not multiplicative, testing $\ell(W_v)=1$ would be wrong. Instead
+$\ell(\prod_vW_v)$ is expanded through the multiplication matrices along chains of basis indices (\tl{P1Count/Chain.lean}); each
+chain index has constant length, each link is checked locally, and the count of passing chains has the right parity. Guess
+cells left unconstrained double the count and vanish mod 2; the ownership check C14 makes every guess cell owned.
+
+\paragraph{Lemma P and the contradiction.} Lemma P: $A\in\parTIME(n^2)\Rightarrow A\in\oplus[m]\cdot\forall[k]\cdot\DTIME(m\log\lambda)$.
+Take $A\in\parTIME(n^2)\setminus\parTIME(o(n^2))$ (parity hierarchy: a diagonal NTM branches into one immediate accept and a clocked
+parsimonious transcript replay, which flips parity; a deterministic startup step handles machines that halt at once). Pad:
+$A''=\{1^n0xu0^{(p+1)m}:\forall\gamma\ V(x,u,\gamma)=1\}$, length $\nu=\Theta(m\log\lambda)$. Then $\overline{A''}\in\NTIME[\nu;2\log\nu]$
+(guess $\gamma$, run $V$; malformed strings decided by a length comparison first). If $A''\in\parTIME(\nu(\log\nu)^{s/2})$ via $P$,
+guess $u$ and run $P$: $\sum_u\acc(P,w_u)\equiv\#\{u:w_u\in A''\}\equiv\acc(M,x)\pmod2$ in time
+$O(t\lambda^{-s/2}(\log\lambda)^7)=o(n^2)$, a contradiction. The same argument against $\DTIME$ gives Theorem~\ref{thm:main}.
+
+\section{The inputs H1--H12}
+
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright}X>{\raggedright}p{0.19\textwidth}c>{\raggedright\arraybackslash}p{0.30\textwidth}@{}}
+\toprule
+H & Content & Source & Case & In the Lean proof \\ \midrule
+H1 & ports: definition, char.\ only, CAT(0) test, dyadic family & EG \tl{port-graphs} & both & \tl{PortTwo} split; patched port theorem \\
+H2 & class $\mathcal X_2$; price comparison & CL \tl{prices}, T & 1 & \tl{wire\_cost\_le} (every field) \\
+H3 & logarithmic Poincar\'e obstruction & CL \tl{thm:loggraph} & 1 & \tl{exists\_logarithmic\_}\allowbreak\tl{placement} \\
+H4 & placement: short edges, distant terminals & T \tl{lem:geometry}, \textbf{char.\ 2} & 1 & \tl{padded\_graph\_geometry}, specialized \\
+H5 & entropy at paired terminals & T \tl{lem:entropy}, \textbf{over $\F_2$} & 1 & \tl{paired\_entropy\_}\allowbreak\tl{at\_placement} \\
+H6 & motif conversion & EG \tl{thm:conversion} & 2 & \tl{exists\_conversion} \\
+H7 & wire networks, local identities & EG \tl{compressor} & 2 & \tl{State}, \tl{NetworkKernel} \\
+H8 & iterated compression bounds; fixed schedule & EG \tl{thm:compressor} & 2 & \tl{exists\_iterated\_}\allowbreak\tl{compression} \\
+H9 & packing: colours, tags, bundles & EG appendix & 2 & executed greedy scans \\
+H10 & shrinking substep & EG \tl{compressor} & 2 & executed; weights $(10,20,6,5)$ \\
+H11 & refresh substep & EG \tl{compressor} & 2 & executed dyadic refresh \\
+H12 & descriptors (records, encodings) & EG \tl{lem:descriptors} & 2 & fixed format, tape programs \\ \bottomrule
+\end{tabularx}
+\end{center}
+The paper proof is exactly as strong as H1--H12; its weakest points are H8 over $\F_2$, the transfers H4 and H5, and the match of
+H9--H11 with EG's text. An independent byte-level audit compared all eight upstream TeX sources used for H1--H12 with OpenAI's
+commit \tl{3344da5}.
+
+\section{Machine model: paper versus Lean}
+
+The Lean machines (\tl{C1Challenge/Statement.lean}) have two-way Mathlib tapes, take the guess as a prefix $1b_1\cdots1b_g0x$ of the
+input, and use the clock $C(f(n)+1)$. All four standard translations cost a constant factor per step plus linear setup, on every
+branch, so the bound $T_{\rm sim}\le a_MT+b_M(n+g+1)$ keeps $\sigma$ unchanged:
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+Direction & Construction & Overhead \\ \midrule
+one-way $\to$ two-way & fresh marker left of cell 1; copy the table & $O(1)$ per step, $O(n+1)$ setup \\
+two-way $\to$ one-way & fold: cell $1+i$ holds logical cells $i$ and $-1-i$ & $O(1)$ per step, $O(n+1)$ setup \\
+guess tape $\leftrightarrow$ guess prefix & stream or peel the pairs $1,b$ & $O(n+g+1)$, deterministic \\
+alphabet, stay moves & constant-size blocks; doubled spacing & constant factor \\ \bottomrule
+\end{tabular}
+\end{center}
+Each translation preserves accepting computations bijectively, so it transfers
+$\NTIME$, $\parTIME$ and $\UTIME$ as well as $\DTIME$; no universal $O(T\log T)$ simulation is involved.
+
+\paragraph{The bridge is machine-checked.} \tl{lean/StandardMTBridge/} (14 modules, 3{,}759 lines, on Mathlib and
+\tl{C1Challenge/} only) proves \tl{dtime\_iff}, \tl{ntime\_iff}, \tl{parity\_iff}, \tl{utime\_iff} (for clocks $f\ge0$ that dominate $n$),
+\tl{limited\_iff}, \tl{coLimited\_iff}, by explicit simulations within $a(t+n+1)$ steps ($a=2$; verifiers
+$a(t+n+g+1)$, $a=3,4$) with bijections \tl{Paper.AccComp M x}${}\simeq{}$\tl{V.AccComp x}. Then \tl{paper\_c1\_of\_lean},
+\tl{paper\_c1\_ntime\_of\_lean}, \tl{paper\_c1u\_of\_lean}, \tl{paper\_utime\_of\_lean} transfer the four closed statements (same
+$\sigma$, same $L$); a \tl{run\_meta} check confirms each hypothesis is, as a term, the type of \tl{C1Challenge.c1},
+\tl{c1\_ntime}, \tl{c1u}, \tl{c1u\_utime}, so applying them to \tl{P1Final.*\_closed} is one line. No \tl{sorry}, no custom
+axiom; \tl{lake build StandardMTBridge} passes. It is outside the closure below (no \tl{lean4lean} replay).
+
+\section{Auditing the Lean proof}
+
+\paragraph{Five-minute statement audit.} Read \tl{lean/C1Challenge/}\{\tl{Statement},\tl{NTime},\tl{C1U},\tl{UTime}\}\tl{.lean}
+(128, 96, 77 and 26 lines; only Mathlib is imported). They define \tl{Machine}, \tl{NMachine}, \tl{HaltsWithin},
+\tl{guessLen n = Nat.log 2 (n\^{}2)}, \tl{NTIMELinLog}, \tl{coNTIMELinLog}, \tl{DTIMEIn}, \tl{NTIMEIn}, \tl{ParTIMEIn},
+\tl{UTIMEIn}. The nondeterministic clocks are all-branch: $\forall c,\ \neg\,\tl{M.Reach (M.init x) (T+1) c}$. The targets are
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}\toprule
+Target & Proved as \\ \midrule
+\tl{c1}: $\exists\sigma>0\,\exists L$, \tl{NTIMELinLog L} $\wedge\ \neg$\tl{DTIMEIn L} $(n\log^\sigma n)$ & \tl{P1Final.c1\_closed} \\
+\tl{c1\_ntime}: the same plus \tl{NTIMEIn L} $n$, one $\sigma$, one $L$ & \tl{P1Final.c1\_ntime\_closed} \\
+\tl{c1u}: \tl{coNTIMELinLog L} $\wedge\ \neg$(\tl{NTIMEIn} $\wedge$ \tl{ParTIMEIn}) & \tl{P1Final.c1u\_closed} \\
+\tl{c1u\_utime}: the same plus $\neg$\tl{UTIMEIn} & \tl{P1Final.c1u\_utime\_closed} \\ \bottomrule
+\end{tabular}
+\end{center}
+\tl{lean/Release.lean} checks that each proved theorem has exactly its target's type and prints its axioms: \tl{propext},
+\tl{Classical.choice}, \tl{Quot.sound} only. Guard files (\tl{NonVacuity.lean}, \tl{*Guards.lean}) rule out degenerate readings.
+
+\paragraph{Full replay.} The closure has 3{,}067 source files: 746 new, 2{,}290 from OpenAI's library (six changed by two
+field-uniformity patches) and 31 from Lemmata. It was checked by Lean's kernel during the build, replayed by \tl{leanchecker}, and
+re-checked by the independent kernel \tl{lean4lean}. No \tl{sorry} outside the four target stubs, no \tl{axiom},
+\tl{native\_decide} or \tl{ofReduceBool}. The Lean work found two errors of the first paper version, both repaired (E1: one
+unchecked bit in C12; E2: a missing length bound on energy prefixes).
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+Topic & Paper (38 pp.) & Lean folder \\ \midrule
+Statements, guards & Thms 1.1, 8.1 & \tl{C1Challenge/}, \tl{P1Final/} \\
+Countdown, batched lookup, parity hierarchy & \S3 & \tl{P1Batch/}, \tl{P1Hier/} \\
+Case 1, Lemma A & \S5, \S8 & \tl{P1Case1/}, \tl{P1C1U/} \\
+Network, Bene\v{s}, path count & \S6.2--6.3 & \tl{P1Net/}, \tl{P1Benes/} \\
+Locality lemma & \S6.6 & \tl{P1P7/} \\
+Witness, checks, tape programs & \S6.7 & \tl{P1Wit/}, \tl{P1Chk*/}, \tl{P1Sol*/}, \tl{P1Count/}, \tl{P1Int/} \\
+Wrapper, $\overline\F_2\to\F_2$, $\UTIME$ & \S7, \S8 & \tl{P1Wrap/}, \tl{P1NTime/}, \tl{P1Final/} \\
+Textbook model $\leftrightarrow$ Lean model & \S3.1, \S9 & \tl{StandardMTBridge/} \\ \bottomrule
+\end{tabular}
+\end{center}
+
+\section{Open problems}
+(1) An effective $\sigma$, or one witness language for both cases. (2) $\NTIME[n;2\log n]\not\subseteq\UTIME(n(\log n)^\sigma)$
+on the complement side in Case~1. (3) Lemma~B beyond $(\log n)^\varepsilon$ ambiguity, or any $\NTIME$ versus $\coNTIME$
+statement. (4) Past $\sqrt{\log n}$ in Case~1 with a harder problem in $\NTIME[n;O(\log n)]$, since $\TRANS$ is tight there.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}
+\bibitem{EG} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}; \emph{CL}: \emph{Circuit lower bounds for
+Hamiltonian cycle and the permanent}; \emph{T}: \emph{The logarithmic exponent of integer multiplication on tapes}. Preprints,
+24 Nov.\ 2026, \url{https://github.com/openai/math} (commit \tl{3344da5}).
+\bibitem{PPST} W.~Paul, N.~Pippenger, E.~Szemer\'edi, W.~Trotter, FOCS 1983, 429--438. \quad R.~Santhanam, CCC 2001, 286--294.
+\bibitem{CW} L.~Chen, Y.~Wang, \emph{Separating RAM and multitape Turing machines with short random oracles}, ECCC TR26-006.
+\bibitem{W25} R.~Williams, \emph{Simulating time with square-root space}, STOC 2025. \quad A.~Lingas, arXiv:2011.02428v5 (2021).
+\bibitem{HvdH} D.~Harvey, J.~van der Hoeven, \emph{Integer multiplication is at least as hard as matrix transposition}, FOCS 2025.
+\bibitem{BGW} R.~Book, S.~Greibach, B.~Wegbreit, JCSS 4 (1970), 606--621. \quad A.~Hemmerling, Inf.\ Comput.\ 209 (2011), 173--182.
+\end{thebibliography}
+\end{document}

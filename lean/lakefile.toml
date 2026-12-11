@@ -126,3 +126,7 @@ name = "P1Wit"
 [[lean_lib]]
 name = "P1Wrap"
 
+
+# Standard-model bridge: textbook one-way endmarked multitape machines <-> the C1Challenge model (Mathlib + C1Challenge only).
+[[lean_lib]]
+name = "StandardMTBridge"

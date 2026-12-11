@@ -86,7 +86,9 @@ The audit scan of 25 November (closure of `c1_closed`, 3,037 files) gave the sam
 
 - The kernels check the proof of the statement as written in `lean/C1Challenge/`. Whether those definitions mean what the
   paper means is a question of reading; see `LEAN-STATEMENT.md`. No human has read them.
-- The equivalence of the Lean machine model with the paper's model is argued in words, not in Lean.
+- The equivalence of the Lean machine model with the paper's model was argued in words until 11 December 2026; it is now
+  proved in `lean/StandardMTBridge/` (built by `lake build StandardMTBridge`, outside the audited closure: not replayed by
+  `leanchecker` or `lean4lean`).
 - The proof was written in one day by AI agents (about ten statements of the plan were found false on the way and repaired;
   none of them was the statement of a theorem above after its file was fixed). The kernels make the proof independent of
   how it was written; they do not make the statement right.
